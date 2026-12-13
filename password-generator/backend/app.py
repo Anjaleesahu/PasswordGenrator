@@ -1,23 +1,30 @@
 
-from flask import Flask, request, jsonify
-from flask_cors import CORS
+
+from flask import Flask, request, jsonify, send_from_directory
+from pathlib import Path
 import secrets
 import string
+import os
 
-app = Flask(__name__)
-CORS(app)
+BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
+
+app = Flask(
+    __name__,
+    static_folder=str(FRONTEND_DIST),
+    static_url_path="/assets"
+)
+
 
 @app.route("/")
 def home():
-    return jsonify({
-        "message": "Password Generator API is running!"
-    })
+    return send_from_directory(FRONTEND_DIST, "index.html")
+
 
 @app.route("/generate-password", methods=["POST"])
 def generate_password():
 
     data = request.get_json(silent=True) or {}
-
     length = data.get("length", 16)
 
     if type(length) is not int or not 4 <= length <= 50:
@@ -42,7 +49,6 @@ def generate_password():
         return jsonify({"error": "Password length is too short"}), 400
 
     password = [secrets.choice(group) for group in groups]
-
     all_chars = "".join(groups)
 
     while len(password) < length:
@@ -55,5 +61,17 @@ def generate_password():
         "length": length
     })
 
+
+@app.route("/<path:path>")
+def frontend_routes(path):
+    file_path = FRONTEND_DIST / path
+
+    if file_path.is_file():
+        return send_from_directory(FRONTEND_DIST, path)
+
+    return send_from_directory(FRONTEND_DIST, "index.html")
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
+
