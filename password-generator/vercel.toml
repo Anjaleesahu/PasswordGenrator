@@ -1,0 +1,14 @@
+[services.frontend]
+root = "frontend/"
+
+[services.backend]
+root = "backend/"
+entrypoint = "app:app"
+
+[[rewrites]]
+source = "/generate-password"
+destination = { service = "backend" }
+
+[[rewrites]]
+source = "/(.*)"
+destination = { service = "frontend" }

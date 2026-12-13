@@ -1,25 +1,10 @@
 
 
-from flask import Flask, request, jsonify, send_from_directory
-from pathlib import Path
+from flask import Flask, request, jsonify
 import secrets
 import string
-import os
 
-BASE_DIR = Path(__file__).resolve().parent
-FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
-
-app = Flask(
-    __name__,
-    static_folder=str(FRONTEND_DIST),
-    static_url_path="/assets"
-)
-
-
-@app.route("/")
-def home():
-    return send_from_directory(FRONTEND_DIST, "index.html")
-
+app = Flask(__name__)
 
 @app.route("/generate-password", methods=["POST"])
 def generate_password():
@@ -60,17 +45,6 @@ def generate_password():
         "password": "".join(password),
         "length": length
     })
-
-
-@app.route("/<path:path>")
-def frontend_routes(path):
-    file_path = FRONTEND_DIST / path
-
-    if file_path.is_file():
-        return send_from_directory(FRONTEND_DIST, path)
-
-    return send_from_directory(FRONTEND_DIST, "index.html")
-
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
