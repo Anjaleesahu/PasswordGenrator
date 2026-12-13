@@ -1,5 +1,6 @@
 **/node_modules
 **/venv
-.git
+**/.git
+**/dist
 __pycache__
 *.pyc

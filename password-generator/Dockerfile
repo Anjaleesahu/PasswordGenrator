@@ -3,10 +3,10 @@ FROM node:22-alpine AS frontend-build
 
 WORKDIR /app/frontend
 
-COPY password-generator/frontend/package*.json ./
+COPY frontend/package*.json ./
 RUN npm ci
 
-COPY password-generator/frontend/ ./
+COPY frontend/ ./
 RUN npm run build
 
 
@@ -15,11 +15,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY password-generator/backend/requirements.txt ./backend/requirements.txt
+COPY backend/requirements.txt ./backend/requirements.txt
 
 RUN pip install --no-cache-dir -r backend/requirements.txt
 
-COPY password-generator/backend/ ./backend/
+COPY backend/ ./backend/
 
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
